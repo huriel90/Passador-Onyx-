@@ -1,0 +1,39 @@
+name: Build APK debug
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Extrair o projeto do zip
+        run: |
+          zipfile=$(ls *.zip | head -n1)
+          echo "Extraindo $zipfile"
+          unzip -o -q "$zipfile" -d .
+
+      - name: Configurar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build do APK debug
+        run: gradle assembleDebug --no-daemon
+
+      - name: Subir o APK gerado
+        uses: actions/upload-artifact@v4
+        with:
+          name: onyx-bypass-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
